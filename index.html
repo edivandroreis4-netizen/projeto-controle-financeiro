@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Dashboard financeiro pessoal com receitas, despesas, metas, investimentos, projeções e relatórios.">
+  <meta name="author" content="Edivandro Lima">
+  <title>Finanças Edi</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">EF</span>
+        <div><strong>Finanças Edi</strong><small>Controle inteligente</small></div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <button class="nav-link is-active" data-view="dashboard" type="button"><i class="ph ph-squares-four" aria-hidden="true"></i>Dashboard</button>
+        <button class="nav-link" data-view="transactions" type="button"><i class="ph ph-arrows-left-right" aria-hidden="true"></i>Transações</button>
+        <button class="nav-link" data-view="goals" type="button"><i class="ph ph-target" aria-hidden="true"></i>Metas</button>
+        <button class="nav-link" data-view="investments" type="button"><i class="ph ph-trend-up" aria-hidden="true"></i>Investimentos</button>
+        <button class="nav-link" data-view="reports" type="button"><i class="ph ph-file-text" aria-hidden="true"></i>Relatórios</button>
+      </nav>
+
+      <button id="open-profile" class="sidebar__footer profile-trigger" type="button" aria-label="Editar perfil do usuário">
+        <span class="profile-avatar profile-avatar--placeholder" aria-hidden="true">U</span>
+        <div><strong id="sidebar-user-name">Usuário</strong><small>Editar perfil <i class="ph ph-pencil-simple" aria-hidden="true"></i></small></div>
+      </button>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="mobile-appbar" aria-label="Cabeçalho do aplicativo">
+          <div class="mobile-brand">
+            <span class="brand__mark" aria-hidden="true">EF</span>
+            <div><strong>Finanças Edi</strong><small>Controle inteligente</small></div>
+          </div>
+          <button id="open-profile-mobile" class="mobile-profile-trigger" type="button" aria-label="Editar perfil do usuário">
+            <span class="profile-avatar mobile-profile-avatar" aria-hidden="true">U</span>
+            <span class="mobile-profile-copy"><strong id="mobile-user-name">Usuário</strong><small>Editar perfil</small></span>
+          </button>
+        </div>
+        <div class="topbar__heading">
+          <p class="eyebrow">Visão financeira</p>
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar__actions">
+          <label class="month-filter header-control" for="month-filter"><span>Mês</span><input id="month-filter" type="text" placeholder="MM/AAAA" pattern="\d{2}/\d{4}"></label>
+          <button id="theme-toggle" class="icon-button header-control" type="button" aria-label="Alternar tema" title="Alternar tema"><i class="ph ph-moon" aria-hidden="true"></i></button>
+          <button id="install-app" class="button install-button is-hidden header-control" type="button"><i class="ph ph-download-simple" aria-hidden="true"></i>Instalar app</button>
+          <button id="open-transaction" class="button button--primary header-control" type="button"><i class="ph ph-plus" aria-hidden="true"></i>Nova transação</button>
+        </div>
+      </header>
+
+      <main id="conteudo-principal" tabindex="-1">
+        <section class="view is-active" data-view-panel="dashboard" aria-labelledby="dashboard-title">
+          <h2 id="dashboard-title" class="sr-only">Resumo financeiro</h2>
+
+          <div class="summary-grid">
+            <article class="summary-card summary-card--income" aria-label="Resumo de receitas"><i class="ph ph-arrow-circle-up" aria-hidden="true"></i><span>Receitas</span><strong id="total-income">R$ 0,00</strong><small id="income-count">0 lançamentos</small></article>
+            <article class="summary-card summary-card--expense" aria-label="Resumo de despesas"><i class="ph ph-arrow-circle-down" aria-hidden="true"></i><span>Despesas</span><strong id="total-expense">R$ 0,00</strong><small id="expense-count">0 lançamentos</small></article>
+            <article class="summary-card summary-card--balance" id="balance-card" aria-label="Resumo do saldo"><i class="ph ph-wallet" aria-hidden="true"></i><span>Saldo atual</span><strong id="current-balance">R$ 0,00</strong><small id="balance-status">Nenhuma movimentação no período</small></article>
+            <article class="summary-card summary-card--invest" aria-label="Resumo de investimentos"><i class="ph ph-chart-line-up" aria-hidden="true"></i><span>Investimentos</span><strong id="total-investments">R$ 0,00</strong><small id="investment-count">0 aportes</small></article>
+          </div>
+
+          <section id="financial-alert" class="financial-alert financial-alert--neutral" aria-live="polite">
+            <div class="financial-alert__icon" aria-hidden="true"><i class="ph ph-pulse"></i></div>
+            <div class="financial-alert__content">
+              <div class="financial-alert__heading"><strong id="alert-title">Situação financeira</strong><span id="alert-badge">Neutro</span></div>
+              <p id="alert-message">Cadastre suas movimentações para iniciar a análise.</p>
+              <div class="budget-progress" role="progressbar" aria-label="Percentual da renda comprometida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="budget-progress-bar"></span>
+              </div>
+              <small id="budget-progress-text">0% da renda comprometida</small>
+            </div>
+          </section>
+
+          <section class="quick-overview" aria-labelledby="quick-overview-title">
+            <h2 id="quick-overview-title" class="sr-only">Visão rápida do mês</h2>
+            <article><i class="ph ph-piggy-bank" aria-hidden="true"></i><div><small>Economia do mês</small><strong id="quick-savings">0%</strong></div></article>
+            <article><i class="ph ph-bank" aria-hidden="true"></i><div><small>Maior despesa</small><strong id="quick-largest-expense">Sem dados</strong></div></article>
+            <article><i class="ph ph-target" aria-hidden="true"></i><div><small>Meta mensal</small><strong id="quick-goal-progress">0% concluída</strong></div></article>
+            <article><i class="ph ph-calendar-clock" aria-hidden="true"></i><div><small>Próximo lançamento</small><strong id="quick-next-date">Sem data</strong></div></article>
+          </section>
+
+          <div class="dashboard-grid">
+            <article class="panel panel--wide">
+              <div class="panel__header"><div><p class="eyebrow">Fluxo mensal</p><h2>Receitas x despesas</h2></div></div>
+              <div class="chart-box" id="cashflow-chart-box"><canvas id="cashflow-chart" role="img" aria-label="Gráfico de receitas e despesas por mês"></canvas><div class="chart-empty" id="cashflow-empty" hidden><i class="ph ph-chart-bar" aria-hidden="true"></i><h3>Nenhum dado disponível</h3><p>Cadastre uma receita ou despesa para visualizar o gráfico.</p></div></div>
+            </article>
+            <article class="panel">
+              <div class="panel__header"><div><p class="eyebrow">Categorias</p><h2>Distribuição de gastos</h2></div></div>
+              <div class="chart-box chart-box--compact" id="category-chart-box"><canvas id="category-chart" role="img" aria-label="Gráfico de despesas por categoria"></canvas><div class="chart-empty" id="category-empty" hidden><i class="ph ph-chart-pie-slice" aria-hidden="true"></i><h3>Sem despesas no mês</h3><p>Cadastre uma despesa para visualizar a distribuição por categoria.</p></div></div>
+            </article>
+            <article class="panel">
+              <div class="panel__header"><div><p class="eyebrow">Planejamento</p><h2>Projeção futura</h2></div><select id="projection-period" aria-label="Período da projeção"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></div>
+              <div class="chart-box chart-box--compact" id="projection-chart-box"><canvas id="projection-chart" role="img" aria-label="Gráfico de projeção de saldo"></canvas><div class="chart-empty" id="projection-empty" hidden><i class="ph ph-chart-line" aria-hidden="true"></i><h3>Projeção indisponível</h3><p>Cadastre movimentações para calcular os próximos meses.</p></div></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="transactions" aria-labelledby="transactions-title">
+          <div class="section-heading"><div><p class="eyebrow">Movimentações</p><h2 id="transactions-title">Histórico de transações</h2></div><div class="filters"><select id="type-filter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option><option value="income">Receitas</option><option value="expense">Despesas</option><option value="investment">Investimentos</option></select><select id="category-filter" aria-label="Filtrar por categoria"><option value="all">Todas as categorias</option><option value="fixed">Fixas</option><option value="variable">Variáveis</option><option value="leisure">Lazer</option><option value="salary">Salário</option><option value="extra">Extra</option><option value="investment">Investimento</option></select></div></div>
+          <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Tipo</th><th class="align-right">Valor</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="transactions-list"></tbody></table><p id="empty-transactions" class="empty-state">Nenhuma transação encontrada.</p></div></article>
+        </section>
+
+        <section class="view" data-view-panel="goals" aria-labelledby="goals-title">
+          <div class="section-heading"><div><p class="eyebrow">Planejamento</p><h2 id="goals-title">Metas financeiras</h2></div><button id="open-goal" class="button button--primary" type="button">+ Nova meta</button></div>
+          <div id="goals-grid" class="cards-grid"></div><p id="empty-goals" class="empty-state panel">Nenhuma meta cadastrada.</p>
+        </section>
+
+        <section class="view" data-view-panel="investments" aria-labelledby="investments-title">
+          <div class="section-heading"><div><p class="eyebrow">Patrimônio</p><h2 id="investments-title">Investimentos</h2></div><button id="open-investment" class="button button--primary" type="button">+ Novo investimento</button></div>
+          <div id="investments-grid" class="cards-grid"></div><p id="empty-investments" class="empty-state panel">Nenhum investimento cadastrado.</p>
+        </section>
+
+        <section class="view" data-view-panel="reports" aria-labelledby="reports-title">
+          <div class="section-heading"><div><p class="eyebrow">Documentos</p><h2 id="reports-title">Relatórios</h2></div></div>
+          <article class="panel report-card"><div><h3>Relatório financeiro mensal</h3><p>Gere um PDF com resumo, indicadores e histórico do período selecionado.</p></div><button id="export-pdf" class="button button--primary" type="button">Exportar PDF</button></article>
+          <article class="panel danger-zone"><div><h3>Redefinir dados</h3><p>Remove todas as transações, metas e investimentos salvos neste dispositivo.</p></div><button id="clear-data" class="button button--danger" type="button">Limpar dados</button></article>
+        </section>
+      </main>
+
+      <footer class="footer developer-footer">
+        <img src="assets/edivandro-lima.jpg" alt="Foto de Edivandro Lima">
+        <span>Desenvolvido por <strong>Edivandro Lima</strong></span>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegação inferior">
+    <button class="bottom-nav__item is-active" data-view="dashboard" type="button"><i class="ph ph-squares-four" aria-hidden="true"></i><small>Início</small></button>
+    <button class="bottom-nav__item" data-view="transactions" type="button"><i class="ph ph-arrows-left-right" aria-hidden="true"></i><small>Transações</small></button>
+    <button class="bottom-nav__item" data-view="goals" type="button"><i class="ph ph-target" aria-hidden="true"></i><small>Metas</small></button>
+    <button class="bottom-nav__item" data-view="reports" type="button"><i class="ph ph-file-text" aria-hidden="true"></i><small>Relatórios</small></button>
+  </nav>
+
+  <dialog id="transaction-dialog" class="modal"><form id="transaction-form" method="dialog" novalidate><div class="modal__header"><div><p class="eyebrow">Movimentação</p><h2>Nova transação</h2></div><button class="icon-button" data-close="transaction-dialog" type="button" aria-label="Fechar">×</button></div><div class="form-grid"><label class="field field--full">Descrição<input id="transaction-description" name="description" maxlength="80" required placeholder="Ex.: Conta de energia"><small data-error="description"></small></label><label class="field">Valor<input id="transaction-value" name="value" type="number" min="0.01" step="0.01" required placeholder="0,00"><small data-error="value"></small></label><label class="field">Data<input id="transaction-date" name="date" type="date" required><small data-error="date"></small></label><label class="field">Tipo<select id="transaction-type" name="type"><option value="income">Receita</option><option value="expense">Despesa</option><option value="investment">Investimento</option></select></label><label class="field">Categoria<select id="transaction-category" name="category"></select></label></div><div class="modal__actions"><button class="button button--ghost" data-close="transaction-dialog" type="button">Cancelar</button><button class="button button--primary" type="submit">Salvar</button></div></form></dialog>
+
+  <dialog id="goal-dialog" class="modal"><form id="goal-form" method="dialog" novalidate><div class="modal__header"><div><p class="eyebrow">Planejamento</p><h2>Nova meta</h2></div><button class="icon-button" data-close="goal-dialog" type="button" aria-label="Fechar">×</button></div><div class="form-grid"><label class="field field--full">Nome da meta<input name="name" maxlength="60" required placeholder="Ex.: Reserva de emergência"><small data-error="name"></small></label><label class="field">Valor-alvo<input name="target" type="number" min="1" step="0.01" required><small data-error="target"></small></label><label class="field">Valor atual<input name="current" type="number" min="0" step="0.01" value="0" required><small data-error="current"></small></label><label class="field field--full">Prazo<input name="deadline" type="date" required><small data-error="deadline"></small></label></div><div class="modal__actions"><button class="button button--ghost" data-close="goal-dialog" type="button">Cancelar</button><button class="button button--primary" type="submit">Salvar meta</button></div></form></dialog>
+
+  <dialog id="investment-dialog" class="modal"><form id="investment-form" method="dialog" novalidate><div class="modal__header"><div><p class="eyebrow">Patrimônio</p><h2>Novo investimento</h2></div><button class="icon-button" data-close="investment-dialog" type="button" aria-label="Fechar">×</button></div><div class="form-grid"><label class="field field--full">Nome<input name="name" maxlength="60" required placeholder="Ex.: Tesouro Selic"><small data-error="name"></small></label><label class="field">Valor aplicado<input name="amount" type="number" min="0.01" step="0.01" required><small data-error="amount"></small></label><label class="field">Rentabilidade anual (%)<input name="annualRate" type="number" min="0" step="0.01" value="0" required><small data-error="annualRate"></small></label><label class="field field--full">Data da aplicação<input name="date" type="date" required><small data-error="date"></small></label></div><div class="modal__actions"><button class="button button--ghost" data-close="investment-dialog" type="button">Cancelar</button><button class="button button--primary" type="submit">Salvar investimento</button></div></form></dialog>
+
+  <dialog id="profile-dialog" class="modal">
+    <form id="profile-form" method="dialog">
+      <div class="modal__header">
+        <div><p class="eyebrow">Personalização</p><h2>Editar perfil</h2></div>
+        <button class="icon-button" data-close="profile-dialog" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="profile-editor">
+        <div class="profile-preview">
+          <img id="profile-preview-image" alt="Prévia da foto do usuário" hidden>
+          <span id="profile-preview-placeholder" aria-hidden="true">U</span>
+        </div>
+        <div class="form-grid">
+          <label class="field field--full">Nome da pessoa
+            <input id="profile-name" name="name" maxlength="50" required placeholder="Digite o nome do usuário">
+            <small id="profile-name-error"></small>
+          </label>
+          <label class="field field--full">Foto do usuário
+            <input id="profile-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp">
+            <small>Use uma imagem JPG, PNG ou WebP de até 2 MB.</small>
+          </label>
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button id="remove-profile-photo" class="button button--ghost" type="button">Remover foto</button>
+        <button class="button button--ghost" data-close="profile-dialog" type="button">Cancelar</button>
+        <button class="button button--primary" type="submit">Salvar perfil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/locale/pt-br.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/zod@3.24.1/lib/index.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
